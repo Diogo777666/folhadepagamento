@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folha de Pagamento</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg class="svg-filtros" aria-hidden="true">
+    <filter id="ondulacao-fumaca">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.007 0.012"
+        numOctaves="2"
+        seed="3"
+        result="ruido"
+      >
+        <animate
+          attributeName="baseFrequency"
+          dur="12s"
+          values="0.007 0.012;0.012 0.019;0.007 0.012"
+          repeatCount="indefinite"
+        />
+      </feTurbulence>
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="ruido"
+        scale="35"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  </svg>
+
+  <div class="fundo-fumaca" aria-hidden="true"></div>
+
+  <div class="container">
+    <header class="cabecalho">
+      <div>
+        <h1>Folha de Pagamento</h1>
+        <p class="subtitulo">Planilha de salários, adicionais, descontos e indicadores (20 funcionários)</p>
+      </div>
+      <button type="button" id="btn-regras" class="btn btn-secundario" aria-expanded="false" aria-controls="painel-regras">
+        Ver Regras e Taxas
+      </button>
+    </header>
+
+    <section class="resumo" aria-label="Indicadores do Salário Líquido">
+      <div class="card">
+        <span class="card-label">Total Salário Líquido</span>
+        <strong class="card-valor">R$ 39.289,25</strong>
+      </div>
+      <div class="card">
+        <span class="card-label">Média Salário Líquido</span>
+        <strong class="card-valor">R$ 1.964,46</strong>
+      </div>
+      <div class="card">
+        <span class="card-label">Máximo Salário Líquido</span>
+        <strong class="card-valor">R$ 7.179,07</strong>
+      </div>
+      <div class="card">
+        <span class="card-label">Mínimo Salário Líquido</span>
+        <strong class="card-valor">R$ 624,92</strong>
+      </div>
+    </section>
+
+    <section id="painel-regras" class="painel-regras oculto" aria-label="Taxas e Regras da Planilha">
+      <div class="regras-grid">
+        <div class="bloco-taxas">
+          <h2>Taxas da Tabela</h2>
+          <ul>
+            <li><strong>Sindicato:</strong> 1,79% (0,0179)</li>
+            <li><strong>Adicional Noturno:</strong> 3,54% (0,0354)</li>
+            <li><strong>Adicional de Produtividade:</strong> 2,78% (0,0278)</li>
+            <li><strong>Gratificação:</strong> 1,20% (0,012) ou R$ 50,00</li>
+          </ul>
+          <p class="obs-absoluta">Observação da planilha: <strong>UTILIZE A CÓPIA ABSOLUTA ($)</strong></p>
+        </div>
+        <div class="bloco-regras">
+          <h2>Regras de Cálculo</h2>
+          <ol>
+            <li>Calcule o Adicional Noturno conforme a tabela: <code>Salário * Adicional Noturno</code>.</li>
+            <li>Calcule o Adicional de Produtividade conforme a tabela: <code>Salário * Adicional de Produtividade</code>.</li>
+            <li>Calcule o Sindicato conforme a tabela: <code>Salário * Sindicato</code>.</li>
+            <li>Calcule a Gratificação utilizando a função <code>SE</code>: para salários maiores que R$ 800,00 utilizar a porcentagem dada (<code>Salário * Gratificação</code>), senão Gratificação de R$ 50,00.</li>
+            <li>Salário Líquido: <code>Salário + Ad. Noturno + Ad. Produtividade + Gratificação - Sindicato</code>. TOTAL: somatório das colunas.</li>
+            <li>Calcule o MÁXIMO, MÍNIMO e a MÉDIA da coluna Salário Líquido.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="barra-filtros" aria-label="Filtrar por setor">
+      <div class="filtros-botoes">
+        <button type="button" class="btn btn-filtro ativo" data-setor="Todos">Todos</button>
+        <button type="button" class="btn btn-filtro" data-setor="Contabilidade">Contabilidade</button>
+        <button type="button" class="btn btn-filtro" data-setor="D.pessoal">D.pessoal</button>
+        <button type="button" class="btn btn-filtro" data-setor="Financeiro">Financeiro</button>
+        <button type="button" class="btn btn-filtro" data-setor="Vendas">Vendas</button>
+        <button type="button" class="btn btn-filtro" data-setor="Secretaria">Secretaria</button>
+      </div>
+      <span id="contador-linhas" class="contador">Exibindo 20 de 20 funcionários</span>
+    </section>
+
+    <main class="tabela-wrapper">
+      <table id="tabela-folha">
+        <thead>
+          <tr>
+            <th>Funcionário</th>
+            <th>Setor</th>
+            <th class="num">Salário</th>
+            <th class="num">Ad. Noturno</th>
+            <th class="num">Ad. Produtividade</th>
+            <th class="num">Sindicato</th>
+            <th class="num">Gratificação</th>
+            <th class="num">Salário Líquido</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-setor="Contabilidade">
+            <td>Carlos</td>
+            <td>Contabilidade</td>
+            <td class="num">R$ 1.500,00</td>
+            <td class="num">R$ 53,10</td>
+            <td class="num">R$ 41,70</td>
+            <td class="num">R$ 26,85</td>
+            <td class="num">R$ 1.518,00</td>
+            <td class="num destaque">R$ 1.585,95</td>
+          </tr>
+          <tr data-setor="D.pessoal">
+            <td>Manoel Carlos</td>
+            <td>D.pessoal</td>
+            <td class="num">R$ 2.300,00</td>
+            <td class="num">R$ 81,42</td>
+            <td class="num">R$ 63,94</td>
+            <td class="num">R$ 41,17</td>
+            <td class="num">R$ 2.327,60</td>
+            <td class="num destaque">R$ 2.431,79</td>
+          </tr>
+          <tr data-setor="Financeiro">
+            <td>Maria Aparecida</td>
+            <td>Financeiro</td>
+            <td class="num">R$ 1.200,00</td>
+            <td class="num">R$ 42,48</td>
+            <td class="num">R$ 33,36</td>
+            <td class="num">R$ 21,48</td>
+            <td class="num">R$ 1.214,40</td>
+            <td class="num destaque">R$ 1.268,76</td>
+          </tr>
+          <tr data-setor="Vendas">
+            <td>Jose Pedro</td>
+            <td>Vendas</td>
+            <td class="num">R$ 1.780,00</td>
+            <td class="num">R$ 63,01</td>
+            <td class="num">R$ 49,48</td>
+            <td class="num">R$ 31,86</td>
+            <td class="num">R$ 1.801,36</td>
+            <td class="num destaque">R$ 1.881,99</td>
+          </tr>
+          <tr data-setor="Vendas">
+            <td>Pedro Fortes</td>
+            <td>Vendas</td>
+            <td class="num">R$ 550,00</td>
+            <td class="num">R$ 19,47</td>
+            <td class="num">R$ 15,29</td>
+            <td class="num">R$ 9,85</td>
+            <td class="num">R$ 600,00</td>
+            <td class="num destaque">R$ 624,92</td>
+          </tr>
+          <tr data-setor="Contabilidade">
+            <td>Gabriel Marques</td>
+            <td>Contabilidade</td>
+            <td class="num">R$ 1.587,00</td>
+            <td class="num">R$ 56,18</td>
+            <td class="num">R$ 44,12</td>
+            <td class="num">R$ 28,41</td>
+            <td class="num">R$ 1.606,04</td>
+            <td class="num destaque">R$ 1.677,94</td>
+          </tr>
+          <tr data-setor="Secretaria">
+            <td>George Jackson</td>
+            <td>Secretaria</td>
+            <td class="num">R$ 1.400,00</td>
+            <td class="num">R$ 49,56</td>
+            <td class="num">R$ 38,92</td>
+            <td class="num">R$ 25,06</td>
+            <td class="num">R$ 1.416,80</td>
+            <td class="num destaque">R$ 1.480,22</td>
+          </tr>
+          <tr data-setor="Contabilidade">
+            <td>Sandra Schneider</td>
+            <td>Contabilidade</td>
+            <td class="num">R$ 1.200,00</td>
+            <td class="num">R$ 42,48</td>
+            <td class="num">R$ 33,36</td>
+            <td class="num">R$ 21,48</td>
+            <td class="num">R$ 1.214,40</td>
+            <td class="num destaque">R$ 1.268,76</td>
+          </tr>
+          <tr data-setor="Secretaria">
+            <td>Alexander</td>
+            <td>Secretaria</td>
+            <td class="num">R$ 1.780,00</td>
+            <td class="num">R$ 63,01</td>
+            <td class="num">R$ 49,48</td>
+            <td class="num">R$ 31,86</td>
+            <td class="num">R$ 1.801,36</td>
+            <td class="num destaque">R$ 1.881,99</td>
+          </tr>
+          <tr data-setor="D.pessoal">
+            <td>Marcelo Alencar</td>
+            <td>D.pessoal</td>
+            <td class="num">R$ 650,00</td>
+            <td class="num">R$ 23,01</td>
+            <td class="num">R$ 18,07</td>
+            <td class="num">R$ 11,64</td>
+            <td class="num">R$ 700,00</td>
+            <td class="num destaque">R$ 729,45</td>
+          </tr>
+          <tr data-setor="Financeiro">
+            <td>Nair Antunes</td>
+            <td>Financeiro</td>
+            <td class="num">R$ 1.587,00</td>
+            <td class="num">R$ 56,18</td>
+            <td class="num">R$ 44,12</td>
+            <td class="num">R$ 28,41</td>
+            <td class="num">R$ 1.606,04</td>
+            <td class="num destaque">R$ 1.677,94</td>
+          </tr>
+          <tr data-setor="Vendas">
+            <td>Maria Clara</td>
+            <td>Vendas</td>
+            <td class="num">R$ 2.400,00</td>
+            <td class="num">R$ 84,96</td>
+            <td class="num">R$ 66,72</td>
+            <td class="num">R$ 42,96</td>
+            <td class="num">R$ 2.428,80</td>
+            <td class="num destaque">R$ 2.537,52</td>
+          </tr>
+          <tr data-setor="Vendas">
+            <td>Erlen da Costa</td>
+            <td>Vendas</td>
+            <td class="num">R$ 550,00</td>
+            <td class="num">R$ 19,47</td>
+            <td class="num">R$ 15,29</td>
+            <td class="num">R$ 9,85</td>
+            <td class="num">R$ 600,00</td>
+            <td class="num destaque">R$ 624,92</td>
+          </tr>
+          <tr data-setor="Contabilidade">
+            <td>Ricardo jose</td>
+            <td>Contabilidade</td>
+            <td class="num">R$ 1.587,00</td>
+            <td class="num">R$ 56,18</td>
+            <td class="num">R$ 44,12</td>
+            <td class="num">R$ 28,41</td>
+            <td class="num">R$ 1.606,04</td>
+            <td class="num destaque">R$ 1.677,94</td>
+          </tr>
+          <tr data-setor="Vendas">
+            <td>Jose antonio</td>
+            <td>Vendas</td>
+            <td class="num">R$ 2.400,00</td>
+            <td class="num">R$ 84,96</td>
+            <td class="num">R$ 66,72</td>
+            <td class="num">R$ 42,96</td>
+            <td class="num">R$ 2.428,80</td>
+            <td class="num destaque">R$ 2.537,52</td>
+          </tr>
+          <tr data-setor="Contabilidade">
+            <td>Suely F. moura</td>
+            <td>Contabilidade</td>
+            <td class="num">R$ 6.790,00</td>
+            <td class="num">R$ 240,37</td>
+            <td class="num">R$ 188,76</td>
+            <td class="num">R$ 121,54</td>
+            <td class="num">R$ 6.871,48</td>
+            <td class="num destaque">R$ 7.179,07</td>
+          </tr>
+          <tr data-setor="Secretaria">
+            <td>Milton Franca</td>
+            <td>Secretaria</td>
+            <td class="num">R$ 2.357,00</td>
+            <td class="num">R$ 83,44</td>
+            <td class="num">R$ 65,52</td>
+            <td class="num">R$ 42,19</td>
+            <td class="num">R$ 2.385,28</td>
+            <td class="num destaque">R$ 2.492,06</td>
+          </tr>
+          <tr data-setor="Secretaria">
+            <td>Jão Carlos</td>
+            <td>Secretaria</td>
+            <td class="num">R$ 3.490,00</td>
+            <td class="num">R$ 123,55</td>
+            <td class="num">R$ 97,02</td>
+            <td class="num">R$ 62,47</td>
+            <td class="num">R$ 3.531,88</td>
+            <td class="num destaque">R$ 3.689,98</td>
+          </tr>
+          <tr data-setor="D.pessoal">
+            <td>Claudia Siqueira</td>
+            <td>D.pessoal</td>
+            <td class="num">R$ 1.245,00</td>
+            <td class="num">R$ 44,07</td>
+            <td class="num">R$ 34,61</td>
+            <td class="num">R$ 22,29</td>
+            <td class="num">R$ 1.259,94</td>
+            <td class="num destaque">R$ 1.316,34</td>
+          </tr>
+          <tr data-setor="Vendas">
+            <td>Mauro Sales</td>
+            <td>Vendas</td>
+            <td class="num">R$ 645,00</td>
+            <td class="num">R$ 22,83</td>
+            <td class="num">R$ 17,93</td>
+            <td class="num">R$ 11,55</td>
+            <td class="num">R$ 695,00</td>
+            <td class="num destaque">R$ 724,22</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="linha-total">
+            <td>TOTAL (Planilha)</td>
+            <td>—</td>
+            <td class="num">R$ 36.998,00</td>
+            <td class="num">R$ 1.309,73</td>
+            <td class="num">R$ 1.028,54</td>
+            <td class="num">R$ 662,26</td>
+            <td class="num">R$ 37.613,24</td>
+            <td class="num">R$ 39.289,25</td>
+          </tr>
+        </tfoot>
+      </table>
+    </main>
+
+    <footer class="rodape">
+      <p>
+        Nota: Os valores exibem exatamente os números da planilha original formatados em Reais (R$).
+        Na coluna <strong>Gratificação</strong>, a planilha apresenta o valor somado ao salário base, enquanto o <strong>Salário Líquido</strong> considera apenas o acréscimo da gratificação.
+      </p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
